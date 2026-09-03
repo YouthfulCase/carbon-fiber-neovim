@@ -5,8 +5,12 @@ local g		= vim.g;
 local global_options = {};
 
 function global_options.init()
-	g.neovide_opacity 		= 0.8;
-	g.neovide_scale_factor 	= 0.7;
+	g.neovide_opacity 			= 0.8;
+	g.neovide_scale_factor 		= 0.7;
+	g.neovide_padding_top		= 5;
+	g.neovide_padding_bottom	= 5;
+	g.neovide_padding_left		= 5;
+	g.neovide_padding_right		= 5;
 
 	opt.relativenumber 	= true;
 	opt.shiftwidth 		= 4;
