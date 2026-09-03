@@ -16,9 +16,9 @@ function err_handler.pcall(_title, _func, ...)
 		local _buf = err_handler.m_buf;
 		table.insert(_lines, _title);
 		table.insert(_lines, res);
-		bo[_buf].modifiable = false;
-		api.nvim_buf_set_lines(_buf, 0, -1, true, _lines);
 		bo[_buf].modifiable = true;
+		api.nvim_buf_set_lines(_buf, 0, -1, true, _lines);
+		bo[_buf].modifiable = false;
 		notice_window.show(_buf);
 	end
 

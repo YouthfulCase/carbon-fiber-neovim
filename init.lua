@@ -18,6 +18,7 @@ local scc, file_tree		= err_handler.pcall("file_tree/", 		function() return requ
 local scc, status_line		= err_handler.pcall("status_line/", 	function() return require "status_line"; end);
 local scc, help				= err_handler.pcall("help/", 			function() return require "help"; end);
 local scc, macros_checker	= err_handler.pcall("macros_checker/", 	function() return require "macros_checker"; end);
+local scc, scratch			= err_handler.pcall("scratch/", 		function() return require "scratch"; end);
 
 no_error = no_error and select(1, err_handler.pcall("notice_window/", 	notice_window.init));
 no_error = no_error and select(1, err_handler.pcall("err_handler/", 	err_handler.init));
@@ -32,6 +33,7 @@ no_error = no_error and select(1, err_handler.pcall("file_tree/", 		file_tree.in
 no_error = no_error and select(1, err_handler.pcall("status_line/", 	status_line.init));
 no_error = no_error and select(1, err_handler.pcall("help/", 			help.init));
 no_error = no_error and select(1, err_handler.pcall("macros_checker/", 	macros_checker.init));
+no_error = no_error and select(1, err_handler.pcall("scratch/", 		scratch.init));
 
 if no_error then
 	err_handler.push_msg(fn.nr2char(0xe6ae) .. " : all init succeed");

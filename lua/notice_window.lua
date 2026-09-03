@@ -18,9 +18,14 @@ notice_window.m_opts = {
 	zindex			= 50
 };
 
+notice_window.m_opts2 = {};
+for i, v in pairs(notice_window.m_opts) do
+	notice_window.m_opts2[i] = v;
+end
+
 notice_window.m_cur_window = nil;
 
-function notice_window.show(buf)
+function notice_window.show(buf, _x, _y, _w, _h)
 	local last_win = notice_window.m_cur_window;
 	if last_win then 
 		if api.nvim_win_is_valid(last_win) then
@@ -28,7 +33,16 @@ function notice_window.show(buf)
 		end
 		notice_window.m_cur_window = nil;
 	end
-	notice_window.m_cur_window = api.nvim_open_win(buf, true, notice_window.m_opts);
+	
+	local _opts = notice_window.m_opts;
+	if _x then
+		_opts = notice_window.m_opts2;
+		_opts.row 		= _x;
+		_opts.col 		= _y;
+		_opts.width 	= _w;
+		_opts.height 	= _h;
+	end
+	notice_window.m_cur_window = api.nvim_open_win(buf, true, _opts);
 	wo[notice_window.m_cur_window].winhl = string.format(
 		"NormalFloat:%s,FloatBorder:%s",
 		"notice_window",
