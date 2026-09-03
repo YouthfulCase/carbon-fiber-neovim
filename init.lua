@@ -17,19 +17,21 @@ local scc, auto_pair		= err_handler.pcall("auto_pair/", 		function() return requ
 local scc, file_tree		= err_handler.pcall("file_tree/", 		function() return require "file_tree"; end);
 local scc, status_line		= err_handler.pcall("status_line/", 	function() return require "status_line"; end);
 local scc, help				= err_handler.pcall("help/", 			function() return require "help"; end);
+local scc, macros_checker	= err_handler.pcall("macros_checker/", 	function() return require "macros_checker"; end);
 
-no_error = no_error and select(1, err_handler.pcall("notice_window/", notice_window.init));
-no_error = no_error and select(1, err_handler.pcall("err_handler/", err_handler.init));
+no_error = no_error and select(1, err_handler.pcall("notice_window/", 	notice_window.init));
+no_error = no_error and select(1, err_handler.pcall("err_handler/", 	err_handler.init));
 
-no_error = no_error and select(1, err_handler.pcall("global_options/", global_options.init));
-no_error = no_error and select(1, err_handler.pcall("global_styles/", global_styles.init));
-no_error = no_error and select(1, err_handler.pcall("global_keymaps/", global_keymaps.init));
-no_error = no_error and select(1, err_handler.pcall("file_types/", file_types.init));
+no_error = no_error and select(1, err_handler.pcall("global_options/", 	global_options.init));
+no_error = no_error and select(1, err_handler.pcall("global_styles/", 	global_styles.init));
+no_error = no_error and select(1, err_handler.pcall("global_keymaps/", 	global_keymaps.init));
+no_error = no_error and select(1, err_handler.pcall("file_types/", 		file_types.init));
 
-no_error = no_error and select(1, err_handler.pcall("auto_pair/", auto_pair.init));
-no_error = no_error and select(1, err_handler.pcall("file_tree/", file_tree.init));
-no_error = no_error and select(1, err_handler.pcall("status_line/", status_line.init));
-no_error = no_error and select(1, err_handler.pcall("help/", help.init));
+no_error = no_error and select(1, err_handler.pcall("auto_pair/", 		auto_pair.init));
+no_error = no_error and select(1, err_handler.pcall("file_tree/", 		file_tree.init));
+no_error = no_error and select(1, err_handler.pcall("status_line/", 	status_line.init));
+no_error = no_error and select(1, err_handler.pcall("help/", 			help.init));
+no_error = no_error and select(1, err_handler.pcall("macros_checker/", 	macros_checker.init));
 
 if no_error then
 	err_handler.push_msg(fn.nr2char(0xe6ae) .. " : all init succeed");

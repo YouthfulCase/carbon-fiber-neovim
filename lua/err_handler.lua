@@ -1,28 +1,38 @@
-local api 		= vim.api;
+local api 	= vim.api;
+local bo	= vim.bo;		
 
 local notice_window = require "notice_window";
 
 local err_handler = {};
 
-err_handler.m_buf 	= api.nvim_create_buf(false, true);
+err_handler.m_buf = api.nvim_create_buf(false, true);
+bo[err_handler.m_buf].modifiable = false;
 err_handler.m_lines = {};
 
 function err_handler.pcall(_title, _func, ...)
 	local scc, res = pcall(_func, ...);
 	if not scc then 
-		table.insert(err_handler.m_lines, _title);
-		table.insert(err_handler.m_lines, res);
-		api.nvim_buf_set_lines(err_handler.m_buf, 0, -1, true, err_handler.m_lines);
-		notice_window.show(err_handler.m_buf);
+		local _lines = err_handler.m_lines;
+		local _buf = err_handler.m_buf;
+		table.insert(_lines, _title);
+		table.insert(_lines, res);
+		bo[_buf].modifiable = false;
+		api.nvim_buf_set_lines(_buf, 0, -1, true, _lines);
+		bo[_buf].modifiable = true;
+		notice_window.show(_buf);
 	end
 
 	return scc, res; 
 end
 
 function err_handler.push_msg(_msg)
-	table.insert(err_handler.m_lines, _msg);
-	api.nvim_buf_set_lines(err_handler.m_buf, 0, -1, true, err_handler.m_lines);
-	notice_window.show(err_handler.m_buf);
+	local _lines = err_handler.m_lines;
+	local _buf = err_handler.m_buf;
+	table.insert(_lines, _msg);
+	bo[_buf].modifiable = true;
+	api.nvim_buf_set_lines(_buf, 0, -1, true, _lines);
+	bo[_buf].modifiable = false;
+	notice_window.show(_buf);
 end
 
 function err_handler.init()
