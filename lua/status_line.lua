@@ -55,15 +55,27 @@ function status_line.render()
 		return string.format(" [%s] File_Tree ", tostring(win_id));
 	end
 
+	local modified_str = "";
+	if modified then modified_str = "[+]"; end
+
+	local branch_str = "no git";
+	local dir = file_name ~= "" and vim.fn.fnamemodify(file_name, ':h') or vim.fn.getcwd();
+	local branch_cmd = 'git -C ' .. vim.fn.shellescape(dir) .. ' rev-parse --abbrev-ref HEAD';
+	local branch_output = vim.fn.systemlist(branch_cmd);
+	if vim.v.shell_error == 0 and branch_output and branch_output[1] then
+		branch_str = string.format("git:(%s)", branch_output[1]);
+	end
+
 	local style = status_line.mode_styles[mode];
 	local res = string.format(
-		"%%#%s# [%s] - %s - %%* %s", 
+		"%%#%s# %s[%s] --%s-- %s %%* %s",
 		style.style,
+		modified_str,
 		tostring(win_id), 
 		style.str, 
+		branch_str,
 		file_name
 	);
-	if modified then res = res .. "[+]"; end
 
 	return res;
 end

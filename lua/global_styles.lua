@@ -141,6 +141,7 @@ function m_global_style.init_icons()
 end
 
 function m_global_style.init()
+	m_global_style.set_style(m_global_style.style());
 	m_global_style.init_icons();
 end
 

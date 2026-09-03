@@ -8,7 +8,6 @@ local global_keymaps    = require "global_keymaps";
 local file_types		= require "file_types";
 
 global_options.init();
-global_styles.set_style(global_styles.style());
 global_styles.init();
 global_keymaps.init();
 file_types.init();
