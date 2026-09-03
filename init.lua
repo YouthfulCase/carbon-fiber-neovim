@@ -2,34 +2,42 @@ local api       = vim.api;
 local defer_fn  = vim.defer_fn;
 local fn        = vim.fn;
 
-local err_handler = require "err_handler";
+local no_error = true;
 
-local global_options    = require "global_options"
-local global_styles     = require "global_styles"
-local global_keymaps    = require "global_keymaps";
-local file_types		= require "file_types";
+local err_handler 		= require "err_handler";
 
-local auto_pair			= require "auto_pair";
-local file_tree			= require "file_tree";
-local status_line		= require "status_line";
+local scc, notice_window 	= err_handler.pcall("notice_window/", 	function() return require "notice_window"; end);
 
-err_handler.pcall(global_options.init);
-err_handler.pcall(global_styles.init);
-err_handler.pcall(global_keymaps.init);
-err_handler.pcall(file_types.init);
+local scc, global_options	= err_handler.pcall("global_options/", 	function() return require "global_options"; end);
+local scc, global_styles    = err_handler.pcall("global_styles/", 	function() return require "global_styles"; end);
+local scc, global_keymaps	= err_handler.pcall("global_keymaps/", 	function() return require "global_keymaps"; end);
+local scc, file_types		= err_handler.pcall("file_types/", 		function() return require "file_types"; end);
 
-err_handler.pcall(auto_pair.init);
-err_handler.pcall(file_tree.init);
-err_handler.pcall(status_line.init);
+local scc, auto_pair		= err_handler.pcall("auto_pair/", 		function() return require "auto_pair"; end);
+local scc, file_tree		= err_handler.pcall("file_tree/", 		function() return require "file_tree"; end);
+local scc, status_line		= err_handler.pcall("status_line/", 	function() return require "status_line"; end);
+local scc, help				= err_handler.pcall("help/", 			function() return require "help"; end);
 
-api.nvim_create_autocmd(
-    "VimEnter",
-    {
-        once = true,
-        callback = function()
-            defer_fn(function()
-                print(fn.nr2char(0xe6ae) .. " : all init succeed");
-            end, 100)
-        end
-    }
-);
+no_error = no_error and select(1, err_handler.pcall("notice_window/", notice_window.init));
+no_error = no_error and select(1, err_handler.pcall("err_handler/", err_handler.init));
+
+no_error = no_error and select(1, err_handler.pcall("global_options/", global_options.init));
+no_error = no_error and select(1, err_handler.pcall("global_styles/", global_styles.init));
+no_error = no_error and select(1, err_handler.pcall("global_keymaps/", global_keymaps.init));
+no_error = no_error and select(1, err_handler.pcall("file_types/", file_types.init));
+
+no_error = no_error and select(1, err_handler.pcall("auto_pair/", auto_pair.init));
+no_error = no_error and select(1, err_handler.pcall("file_tree/", file_tree.init));
+no_error = no_error and select(1, err_handler.pcall("status_line/", status_line.init));
+no_error = no_error and select(1, err_handler.pcall("help/", help.init));
+
+if no_error then
+	err_handler.push_msg(fn.nr2char(0xe6ae) .. " : all init succeed");
+	defer_fn(function()
+		api.nvim_set_current_win(notice_window.m_cur_window);
+	end, 100);
+else 
+	defer_fn(function()
+		print "some errors occured";
+	end, 100);
+end

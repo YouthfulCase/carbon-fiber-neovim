@@ -6,6 +6,18 @@ local m_global_styles = {};
 local m_cur_style = "blue";
 
 m_global_styles.blue = {
+	notice_window = {
+		fg		= "#88ccee",
+		bg		= "#112222",
+		blend	= 10
+	},
+
+	notice_window_border = {
+		fg		= "#88ccee",
+		bg		= "#112222",
+		blend	= 10
+	},
+
 	Normal = {
 		fg 		= "#dddddd",
 		bg 		= "none",

@@ -1,9 +1,14 @@
-local opt = vim.opt
+local opt 	= vim.opt;
+local g		= vim.g;
+
 
 local global_options = {};
 
 function global_options.init()
-	opt.number 			= true;
+	g.neovide_opacity 		= 0.8;
+	g.neovide_scale_factor 	= 0.7;
+
+	opt.relativenumber 	= true;
 	opt.shiftwidth 		= 4;
 	opt.tabstop 		= 4;
 	opt.autoindent 		= true;
@@ -14,6 +19,8 @@ function global_options.init()
 	opt.smartcase 		= true;
 	opt.termguicolors 	= true;
 	opt.foldmethod		= "indent";
+	opt.linespace		= 1;
+	opt.guifont			= "0xProto Nerd Font Propo:h16:w-0.75";
 
 	opt.fillchars:append "eob: ";
 	opt.mouse:append "a";
