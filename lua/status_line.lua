@@ -68,7 +68,7 @@ function status_line.render()
 
 	local style = status_line.mode_styles[mode];
 	local res = string.format(
-		"%%#%s# %s[%s] --%s-- %s %%* %s",
+		"%%#%s# %s[%s] --%s-- %s %%* %%< %s",
 		style.style,
 		modified_str,
 		tostring(win_id), 

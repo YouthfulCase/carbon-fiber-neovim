@@ -1,9 +1,6 @@
 local keymap    = vim.keymap;
 local wo        = vim.wo;
 
-local auto_pair = require "auto_pair";
-local file_tree = require "file_tree";
-
 local global_keymaps = {};
 
 function global_keymaps.init()
@@ -21,10 +18,6 @@ function global_keymaps.init()
         wo.number = not wo.number;
         wo.relativenumber = not wo.relativenumber;
     end);
-
-    auto_pair.init();
-
-    file_tree.init();
 end
 
 return global_keymaps;

@@ -1,7 +1,5 @@
 local opt = vim.opt
 
-local status_line = require "status_line";
-
 local global_options = {};
 
 function global_options.init()
@@ -20,8 +18,6 @@ function global_options.init()
 	opt.fillchars:append "eob: ";
 	opt.mouse:append "a";
 	opt.clipboard:append "unnamedplus";
-
-	status_line.init();
 end
 
 return global_options;
