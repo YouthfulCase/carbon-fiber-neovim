@@ -59,11 +59,19 @@ function status_line.render()
 	if modified then modified_str = "[+]"; end
 
 	local branch_str = "no git";
-	local dir = file_name ~= "" and vim.fn.fnamemodify(file_name, ':h') or vim.fn.getcwd();
-	local branch_cmd = 'git -C ' .. vim.fn.shellescape(dir) .. ' rev-parse --abbrev-ref HEAD';
-	local branch_output = vim.fn.systemlist(branch_cmd);
-	if vim.v.shell_error == 0 and branch_output and branch_output[1] then
-		branch_str = string.format("git:(%s)", branch_output[1]);
+	if file_name ~= "" then
+		local dir = vim.fn.fnamemodify(file_name, ':h');
+		local cwd = vim.fn.getcwd();
+		if dir ~= cwd then
+			vim.fn.chdir(dir);
+		end
+		local branch_output = vim.fn.systemlist "git rev-parse --abbrev-ref HEAD";
+		if vim.v.shell_error == 0 and branch_output and branch_output[1] then
+			branch_str = string.format("git:(%s)", branch_output[1]);
+		end
+		if dir ~= cwd then
+			vim.fn.chdir(cwd);
+		end
 	end
 
 	local style = status_line.mode_styles[mode];
@@ -81,7 +89,22 @@ function status_line.render()
 end
 _G.status_line = status_line.render;
 
+local function shell_cfg()
+	local shell = vim.fn.fnamemodify(vim.o.shell, ':t'):lower();
+	local is_unix_shell = 
+		shell:find("bash", 1, true) or
+		shell:find("sh", 1, true) or
+		shell:find("zsh", 1, true) or
+		shell:find("fish", 1, true);
+	if is_unix_shell and vim.o.shellcmdflag == "/s /c" then
+		opt.shellcmdflag = "-c";
+		opt.shellxquote = "";
+		opt.shellxescape = "";
+	end
+end
+
 function status_line.init()
+	shell_cfg();
 	opt.statusline = "%{%v:lua.status_line()%}";
 end
 
