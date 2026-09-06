@@ -29,6 +29,10 @@ function global_options.init()
 	opt.fillchars:append "eob: ";
 	opt.mouse:append "a";
 	opt.clipboard:append "unnamedplus";
+
+	opt.omnifunc 	= "v:lua.vim.lsp.omnifunc";
+	opt.tagfunc		= "v:lua.vim.lsp.tagfunc";
+	opt.formatexpr	= "v:lua.vim.lsp.formatexpr";
 end
 
 return global_options;
