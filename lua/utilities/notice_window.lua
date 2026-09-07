@@ -1,7 +1,7 @@
 local api 	= vim.api;
 local wo	= vim.wo;
 
-local global_styles = require "global_styles";
+local global_styles = require "globals/global_styles";
 
 local notice_window = {};
 

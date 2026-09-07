@@ -7,9 +7,9 @@ local defer_fn  = vim.defer_fn;
 local uv        = vim.uv;
 local fs        = vim.fs;
 
-local get_content   = require "get_content";
-local stack         = require "stack";
-local file_types	= require "file_types";
+local get_content   = require "utilities/get_content";
+local stack         = require "utilities/stack";
+local file_types	= require "globals/file_types";
 
 local TREE_BUFFER_NAME  = "file_tree";
 local TREE_WINDOW_WIDTH = 30;

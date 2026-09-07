@@ -1,6 +1,6 @@
 local keymap = vim.keymap;
 
-local get_content = require "get_content";
+local get_content = require "utilities/get_content";
 
 local m_pairs = {
     ["\""]  = "\"\"",
