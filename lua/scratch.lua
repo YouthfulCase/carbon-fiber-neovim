@@ -18,9 +18,16 @@ function scratch.init()
 				fin_args[i] = tonumber(args[i]) or v;
 			end
 
+			local _win_opts = {};
+			notice_window.copy_default_opts(_win_opts);
+			_win_opts.row 		= fin_args[1];
+			_win_opts.col 		= fin_args[2];
+			_win_opts.width 	= fin_args[3];
+			_win_opts.height 	= fin_args[4];
+
 			notice_window.show(
 				scratch.m_buf,
-				unpack(fin_args)
+				_win_opts
 			);
 		end,
 		{
