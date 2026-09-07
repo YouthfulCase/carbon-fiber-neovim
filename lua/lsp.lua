@@ -57,6 +57,11 @@ function m_lsp.lsp_attach(event)
 	keymap.set('n', "gr", lsp.buf.references, opts);
 	keymap.set('n', "gd", lsp.buf.definition, opts);
 	keymap.set('n', "K", lsp.buf.hover, opts);
+
+	local client = lsp.get_client_by_id(event.data.client_id);
+	if client and client:supports_method "textDocument/completion" then
+		lsp.completion.enable(true, client.id, event.buf, {autotrigger = true});
+	end
 end
 
 function m_lsp.init()
