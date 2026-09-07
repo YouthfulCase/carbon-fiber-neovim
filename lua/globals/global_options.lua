@@ -29,7 +29,12 @@ function global_options.init()
 	opt.mouse:append "a";
 	opt.clipboard:append "unnamedplus";
 
-	opt.completeopt	= "menu,menuone,noselect";
+	opt.completeopt	= {
+		"menuone",
+		"noselect",
+		"noinsert",
+		"fuzzy"
+	};
 	opt.omnifunc 	= "v:lua.vim.lsp.omnifunc";
 	opt.tagfunc		= "v:lua.vim.lsp.tagfunc";
 	opt.formatexpr	= "v:lua.vim.lsp.formatexpr";
