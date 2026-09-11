@@ -15,13 +15,23 @@ local cmd			= vim.cmd;
 
 local notice_window 	= require "utilities/notice_window";
 local selection_window	= require "utilities/selection_window";
+local get_content		= require "utilities/get_content";
 
 local m_lsp = {};
 
 m_lsp.m_trigger_chars = {
 	'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm',
 	'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
-	'.', ',', ':', '@', '(', '[', '{', '<', "::", "->"
+	'.', ':', '@', "::", "->"
+};
+
+m_lsp.m_insert_chars = {
+	';', '\'', '\"', '>',
+	'(', ')', '[', ']', '{', '}'
+};
+
+m_lsp.m_no_del_chars = {
+	'.', ',', ';', ':', '='
 };
 
 m_lsp.lsp_autocmds = {
@@ -86,7 +96,7 @@ function m_lsp.switch_diagnostic()
 	})
 end
 
-m_lsp.m_hover_buf			= api.nvim_create_buf(false, true);
+m_lsp.m_hover_buf = api.nvim_create_buf(false, true);
 function m_lsp.show_hover(err, result, ctx, config)
 	if not (result and result.contents) then return; end
 
@@ -149,13 +159,34 @@ function m_lsp.references()
 	lsp.buf_request(0, "textDocument/references", params, m_lsp.show_references);
 end
 
-function m_lsp.hide_completion()
+function m_lsp.selections_demapping()
 	if not selection_window.m_cur_window then return; end
 	selection_window.hide();
 	keymap.del('i', "<down>");
 	keymap.del('i', "<up>");
 	keymap.del('i', "<cr>");
 	keymap.del('i', "<c-x>");
+	keymap.del('i', "<right>");
+	keymap.del('i', "<left>");
+end
+
+function m_lsp.selections_mapping()
+	keymap.set('i', "<down>", function()
+		selection_window.select(selection_window.m_cur_selecting + 1);
+	end, {silent = true});
+
+	keymap.set('i', "<up>", function()
+		selection_window.select(selection_window.m_cur_selecting - 1);
+	end, {silent = true});
+
+	keymap.set('i', "<c-x>", m_lsp.selections_demapping, {silent = true});
+	keymap.set('i', "<left>", m_lsp.selections_demapping, {silent = true});
+	keymap.set('i', "<right>", m_lsp.selections_demapping, {silent = true});
+
+	keymap.set('i', "<cr>", function()
+		selection_window.on_callback();
+		m_lsp.selections_demapping();
+	end, {silent = true});
 end
 
 function m_lsp.show_completion(err, result, ctx, config)
@@ -193,26 +224,10 @@ function m_lsp.show_completion(err, result, ctx, config)
 		end
 	end);
 
-	keymap.set('i', "<down>", function()
-		selection_window.select(selection_window.m_cur_selecting + 1);
-	end, {silent = true});
-
-	keymap.set('i', "<up>", function()
-		selection_window.select(selection_window.m_cur_selecting - 1);
-	end, {silent = true});
-
-	keymap.set('i', "<c-x>", m_lsp.hide_completion, {silent = true});
-
-	keymap.set('i', "<cr>", function()
-		selection_window.on_callback();
-		m_lsp.hide_completion();
-	end, {silent = true});
+	m_lsp.selections_mapping();
 end
 
 function m_lsp.accept_completion(_item)
-	print "accepted";
-	local client = lsp.get_clients({bufnr = 0})[1];
-
 	local _text_edit = _item.textEdit;
 	local _new_text;
 	if _text_edit and _text_edit.newText then
@@ -221,10 +236,16 @@ function m_lsp.accept_completion(_item)
 		_new_text = _item.insertText or _item.label or "";
 	end
 
-	cmd "normal! b";
-	cmd "normal! dw";
-	cmd "startinsert!";
-	api.nvim_input(_new_text .. " ");
+	if not tbl_contains(m_lsp.m_no_del_chars, get_content.get_cursor_left_char()) then
+		cmd "normal! b";
+		cmd "normal! dw";
+	end
+	if not tbl_contains(m_lsp.m_insert_chars, get_content.get_cursor_char()) then
+		cmd "startinsert!";
+	else
+		cmd "startinsert";
+	end
+	api.nvim_input(_new_text);
 end
 
 function m_lsp.completion()
@@ -269,7 +290,7 @@ function m_lsp.lsp_attach(event)
 			if tbl_contains(m_lsp.m_trigger_chars, v.char) then
 				schedule(m_lsp.completion);
 			else
-				schedule(m_lsp.hide_completion);
+				schedule(m_lsp.selections_demapping);
 			end
 		end
 	});
@@ -278,7 +299,7 @@ end
 function m_lsp.init()
 	m_lsp.start_lsp();
 	m_lsp.init_diagnostic();
-	api.nvim_create_autocmd("InsertLeave", {callback = m_lsp.hide_completion});
+	api.nvim_create_autocmd("InsertLeave", {callback = m_lsp.selections_demapping});
 	keymap.set('n', "\\", m_lsp.switch_diagnostic, {silent = true, noremap = true});
 	api.nvim_create_autocmd("LspAttach", {
 		callback = m_lsp.lsp_attach
