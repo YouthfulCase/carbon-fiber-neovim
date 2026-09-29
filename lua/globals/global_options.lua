@@ -1,5 +1,7 @@
 local opt 	= vim.opt;
 local g		= vim.g;
+local api	= vim.api;
+local wo	= vim.wo;
 
 local global_options = {};
 
@@ -40,6 +42,15 @@ function global_options.init()
 	opt.pumborder		= "single";
 	opt.pumheight		= 10;
 	opt.pummaxwidth		= 55;
+
+	api.nvim_create_autocmd("WinNew", {
+		callback = function()
+			local _win = api.nvim_get_current_win();
+			if api.nvim_win_get_config(_win).relative ~= "" then
+				wo[_win].cursorline = false;
+			end
+		end
+	});
 end
 
 return global_options;
