@@ -12,6 +12,24 @@ local m_lsp = {};
 
 m_lsp.lsp_autocmds = {
 	{
+		pattern = {"shaderslang", "slang"},
+		callback = function(event)
+			lsp.start({
+				name = "slangd",
+				cmd = {"slangd"},
+				root_dir = fs.root(event.buf, {".git", "slangdconfig.json"}),
+				settings = {
+					slang = {
+						inlayHints = {
+							deducedTypes = true,
+							parameterNames = true
+						}
+					}
+				}
+			});
+		end
+	},
+	{
 		pattern = "lua",
 		callback = function(event)
 			lsp.start({
