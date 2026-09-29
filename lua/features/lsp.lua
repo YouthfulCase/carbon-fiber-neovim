@@ -96,7 +96,6 @@ function m_lsp.switch_diagnostic()
 	})
 end
 
-m_lsp.m_hover_buf = api.nvim_create_buf(false, true);
 function m_lsp.show_hover(err, result, ctx, config)
 	if not (result and result.contents) then return; end
 
@@ -112,14 +111,9 @@ function m_lsp.show_hover(err, result, ctx, config)
 
 	if not _content_text then return; end
 
-	local _buf	= m_lsp.m_hover_buf;
 	local _lines = split(_content_text, '\n');
 
-	bo[_buf].modifiable = true;
-	api.nvim_buf_set_lines(_buf, 0, -1, false, _lines);
-	bo[_buf].modifiable = false;
-
-	notice_window.show(_buf);
+	selection_window.show(_lines);
 end
 
 function m_lsp.hover()

@@ -64,7 +64,7 @@ function selection_window.show(_selections, _callback)
 
 	local _opts = tbl_deep_extend("force", {}, selection_window.m_opts);
 
-	if selection_window.m_cur_window and api.nvim_win_is_valid(selection_window.m_cur_window) then 
+	if selection_window.m_cur_window and api.nvim_win_is_valid(selection_window.m_cur_window) then
 		selection_window.select(1);
 		return;
 	end
@@ -72,8 +72,12 @@ function selection_window.show(_selections, _callback)
 	selection_window.m_callback = _callback;
 
 	local _src_win = api.nvim_get_current_win();
-	_opts.row = math.max(0, fn.winheight(_src_win) - 1);
-	_opts.col = math.max(0, fn.winwidth(_src_win) - 1);
+	local _src_height = fn.winheight(_src_win);
+	local _src_width = fn.winwidth(_src_win);
+	_opts.row = math.max(0, _src_height - 1);
+	_opts.col = math.max(0, _src_width - 1);
+	_opts.width = math.min(55, math.floor(_src_width * 0.6));
+	_opts.height = math.min(10, math.floor(_src_height * 0.3));
 
 	local _cur_win = api.nvim_open_win(_buf, false, _opts);
 	wo[_cur_win].winhl = string.format(
