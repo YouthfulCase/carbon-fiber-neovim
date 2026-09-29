@@ -18,6 +18,62 @@ m_global_styles.blue = {
 		blend	= 10
 	},
 
+	NormalFloat = {
+		fg		= "#88ccee",
+		bg		= "#112222"
+	},
+
+	FloatBorder = {
+		fg		= "#88ccee",
+		bg		= "#112222"
+	},
+
+	Pmenu = {
+		fg		= "#88ccee",
+		bg		= "#112222"
+	},
+
+	PmenuSel = {
+		fg		= "#eeeeee",
+		bg		= "#228866",
+		bold	= true
+	},
+
+	PmenuExtra = {
+		fg		= "#888888"
+	},
+
+	PmenuExtraSel = {
+		fg		= "#eeeeee"
+	},
+
+	PmenuMatch = {
+		fg		= "#ffaaff",
+		bold	= true
+	},
+
+	PmenuMatchSel = {
+		fg		= "#ffaaff",
+		bold	= true
+	},
+
+	PmenuBorder = {
+		fg		= "#88ccee",
+		bg		= "#112222"
+	},
+
+	PmenuSbar = {
+		bg		= "#112222"
+	},
+
+	PmenuThumb = {
+		bg		= "#226677"
+	},
+
+	PreInsert = {
+		fg		= "#777777"
+	},
+
 	Normal = {
 		fg 		= "#dddddd",
 		bg 		= "none",

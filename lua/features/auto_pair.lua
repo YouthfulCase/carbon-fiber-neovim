@@ -1,4 +1,5 @@
 local keymap = vim.keymap;
+local fn     = vim.fn;
 
 local get_content = require "utilities/get_content";
 
@@ -12,6 +13,8 @@ local m_pairs = {
 };
 
 local function smart_delete()
+    if fn.pumvisible() == 1 then return "<backspace>"; end
+
     local left_char = get_content.get_cursor_left_char();
     if left_char and m_pairs[left_char] then
         local right_char = get_content.get_cursor_char();

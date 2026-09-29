@@ -29,15 +29,17 @@ function global_options.init()
 	opt.mouse:append "a";
 	opt.clipboard:append "unnamedplus";
 
-	opt.completeopt	= {
+	opt.completeopt		= {
 		"menuone",
-		"noselect",
-		"noinsert",
-		"fuzzy"
+		"popup",
+		"preinsert"
 	};
-	opt.omnifunc 	= "v:lua.vim.lsp.omnifunc";
-	opt.tagfunc		= "v:lua.vim.lsp.tagfunc";
-	opt.formatexpr	= "v:lua.vim.lsp.formatexpr";
+	opt.completeitemalign	= "abbr,kind,menu";
+	opt.complete		= ".^5,w^5,b^5,u^5,o";
+	opt.autocompletedelay	= 60;
+	opt.pumborder		= "single";
+	opt.pumheight		= 10;
+	opt.pummaxwidth		= 55;
 end
 
 return global_options;
