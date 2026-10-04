@@ -16,6 +16,11 @@ status_line.mode_styles = {
 		style	= "mode_insert"
 	},
 
+	ic = {
+		str		= "Insert",
+		style	= "mode_insert"
+	},
+
 	v = {
 		str 	= "Visual",
 		style	= "mode_visual"

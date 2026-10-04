@@ -130,7 +130,7 @@ m_global_styles.blue = {
 
 	mode_command = {
 		fg		= "#eeeeee",
-		bg		= "#446622",
+		bg		= "#887722",
 		bold	= true
 	},
 
