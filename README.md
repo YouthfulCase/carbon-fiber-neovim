@@ -21,7 +21,7 @@ Press `:Help` inside neovim for the keybinding cheat sheet.
 
 ## Requirements
 
-- **Neovim >= 0.11** — the config uses `vim.snippet`, `vim.lsp.completion` and `completeitemalign`.
+- **Neovim >= 0.12** — the config uses `vim.snippet`, `vim.lsp.completion` and `completeitemalign`.
 - **A Nerd Font** — the file tree icons and the `0xProto Nerd Font Propo` guifont setting expect one.
 - **Neovide** *(optional)* — `global_options.lua` only sets opacity, scale and padding, which are Neovide specific.
 - **git** *(optional)* — used by the status line to show the current branch.
