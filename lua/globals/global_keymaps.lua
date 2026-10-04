@@ -14,6 +14,11 @@ function global_keymaps.init()
     keymap.set('n', "<up>",     "k");
     keymap.set('n', "<down>",   "j");
 
+	keymap.set('n', "<c-right>", 	"<c-w>l");
+	keymap.set('n', "<c-left>", 	"<c-w>h");
+	keymap.set('n', "<c-up>", 		"<c-w>k");
+	keymap.set('n', "<c-down>", 	"<c-w>j");
+
     keymap.set('n', "<tab>",    function()
         wo.number = not wo.number;
         wo.relativenumber = not wo.relativenumber;
