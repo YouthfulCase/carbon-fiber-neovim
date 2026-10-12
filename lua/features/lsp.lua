@@ -109,26 +109,8 @@ function m_lsp.references()
 	lsp.buf.references({ includeDeclaration = false });
 end
 
-local function strip_closing_bracket(text)
-	if type(text) ~= "string" then return text; end
-
-	local last = text:sub(-1);
-	if last == ")" or last == "]" or last == "}" then
-		return text:sub(1, -2);
-	end
-
-	return text;
-end
-
 function m_lsp.convert_completion(_item)
 	local _kind = lsp.protocol.CompletionItemKind[_item.kind];
-
-	if _item.textEdit and _item.textEdit.newText then
-		_item.textEdit.newText = strip_closing_bracket(_item.textEdit.newText);
-	end
-	if _item.insertText then
-		_item.insertText = strip_closing_bracket(_item.insertText);
-	end
 
 	return {
 		abbr = _item.label;
