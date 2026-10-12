@@ -33,8 +33,9 @@ function global_options.init()
 
 	opt.completeopt		= {
 		"menuone",
-		"popup",
-		"preinsert"
+		"nosort",
+		"noinsert",
+		"popup"
 	};
 	opt.completeitemalign	= "abbr,kind,menu";
 	opt.complete		= ".^5,w^5,b^5,u^5,o";

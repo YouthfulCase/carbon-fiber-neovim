@@ -1,14 +1,21 @@
 local lsp 			= vim.lsp;
-local bo			= vim.bo;
 local api 			= vim.api;
 local keymap		= vim.keymap;
 local fn			= vim.fn;
 local snippet		= vim.snippet;
 local fs			= vim.fs;
 local diagnostic	= vim.diagnostic;
-local tbl_isempty	= vim.tbl_isempty;
+local tbl_contains	= vim.tbl_contains;
 
 local m_lsp = {};
+
+m_lsp.trigger_chars = {
+	'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm',
+	'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
+	'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
+	'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+	'.', ':', '@'
+};
 
 m_lsp.lsp_autocmds = {
 	{
@@ -102,8 +109,26 @@ function m_lsp.references()
 	lsp.buf.references({ includeDeclaration = false });
 end
 
+local function strip_closing_bracket(text)
+	if type(text) ~= "string" then return text; end
+
+	local last = text:sub(-1);
+	if last == ")" or last == "]" or last == "}" then
+		return text:sub(1, -2);
+	end
+
+	return text;
+end
+
 function m_lsp.convert_completion(_item)
 	local _kind = lsp.protocol.CompletionItemKind[_item.kind];
+
+	if _item.textEdit and _item.textEdit.newText then
+		_item.textEdit.newText = strip_closing_bracket(_item.textEdit.newText);
+	end
+	if _item.insertText then
+		_item.insertText = strip_closing_bracket(_item.insertText);
+	end
 
 	return {
 		abbr = _item.label;
@@ -139,18 +164,20 @@ function m_lsp.lsp_attach(event)
 	if not client then return; end
 
 	if client:supports_method "textDocument/completion" then
-		bo[event.buf].autocomplete = true;
-		lsp.completion.enable(true, client.id, event.buf, {
-			convert = m_lsp.convert_completion
-		});
-
-		api.nvim_create_autocmd("LspDetach", {
-			buffer = event.buf,
-			callback = function(ev)
-				if tbl_isempty(lsp.get_clients({bufnr = ev.buf})) then
-					bo[ev.buf].autocomplete = false;
+		local provider = client.server_capabilities.completionProvider;
+		if provider then
+			local triggers = provider.triggerCharacters or {};
+			for _, char in ipairs(m_lsp.trigger_chars) do
+				if not tbl_contains(triggers, char) then
+					table.insert(triggers, char);
 				end
 			end
+			provider.triggerCharacters = triggers;
+		end
+
+		lsp.completion.enable(true, client.id, event.buf, {
+			autotrigger = true,
+			convert = m_lsp.convert_completion
 		});
 	end
 end
