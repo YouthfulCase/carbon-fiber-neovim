@@ -20,6 +20,7 @@ local scc, help				= err_handler.pcall("help/", 			function() return require "fe
 local scc, macros_checker	= err_handler.pcall("macros_checker/", 	function() return require "features/macros_checker"; end);
 local scc, scratch			= err_handler.pcall("scratch/", 		function() return require "features/scratch"; end);
 local scc, lsp				= err_handler.pcall("lsp/",				function() return require "features/lsp"; end);
+local scc, scroll_past_eof	= err_handler.pcall("scroll_past_eof/",	function() return require "features/scroll_past_eof"; end);
 
 no_error = no_error and select(1, err_handler.pcall("notice_window/", 	notice_window.init));
 no_error = no_error and select(1, err_handler.pcall("err_handler/", 	err_handler.init));
@@ -36,6 +37,7 @@ no_error = no_error and select(1, err_handler.pcall("help/", 			help.init));
 no_error = no_error and select(1, err_handler.pcall("macros_checker/", 	macros_checker.init));
 no_error = no_error and select(1, err_handler.pcall("scratch/", 		scratch.init));
 no_error = no_error and select(1, err_handler.pcall("lsp/",				lsp.init));
+no_error = no_error and select(1, err_handler.pcall("scroll_past_eof/",	scroll_past_eof.init));
 
 if no_error then
 	err_handler.push_msg(fn.nr2char(0xe6ae) .. " : all init succeed");

@@ -38,11 +38,11 @@ function global_options.init()
 		"popup"
 	};
 	opt.completeitemalign	= "abbr,kind,menu";
-	opt.complete		= ".^5,w^5,b^5,u^5,o";
-	opt.autocompletedelay	= 60;
-	opt.pumborder		= "single";
-	opt.pumheight		= 10;
-	opt.pummaxwidth		= 55;
+	opt.complete			= ".^5,w^5,b^5,u^5,o";
+	opt.autocompletedelay	= 0;
+	opt.pumborder			= "single";
+	opt.pumheight			= 10;
+	opt.pummaxwidth			= 55;
 
 	api.nvim_create_autocmd("WinNew", {
 		callback = function()
