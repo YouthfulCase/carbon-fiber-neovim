@@ -233,7 +233,7 @@ function m_file_tree.cwd()
 end
 
 function m_file_tree.update_fs_obj(_path)
-    local stat = uv.fs_stat(_path);
+    local stat = uv.fs_stat(_path) or uv.fs_lstat(_path);
     if not stat then return; end
     if m_files[_path] then return; end
 
@@ -255,11 +255,14 @@ function m_file_tree.update_dir_obj(_path)
 
     local children = {};
     for name, type in fs.dir(_path) do
-        m_file_tree.update_fs_obj(_path .. '/' .. name);
-        table.insert(
-            children,
-            {name, type}
-        );
+        local child_path = _path .. '/' .. name;
+        m_file_tree.update_fs_obj(child_path);
+        if m_files[child_path] then
+            table.insert(
+                children,
+                {name, m_files[child_path].m_type}
+            );
+        end
     end
 
     table.sort(children, function(l, r)
@@ -317,24 +320,30 @@ function m_file_tree.refresh()
     m_maps = {};
     for _, v in ipairs(cwd_children) do
         m_file_tree.update_dir_obj(v);
-        stack.push_back(recur_stack, {m_files[v], 0});
+        if m_files[v] then
+            stack.push_back(recur_stack, {m_files[v], 0});
+        end
     end
 
     while not stack.empty(recur_stack) do
         local _fs_obj, _depth = unpack(stack.back(recur_stack));
         stack.pop_back(recur_stack);
 
-        table.insert(
-            output_objs,
-            {m_obj = _fs_obj, m_depth = _depth}
-        );
+        if _fs_obj then
+            table.insert(
+                output_objs,
+                {m_obj = _fs_obj, m_depth = _depth}
+            );
 
-        table.insert(m_maps, _fs_obj);
+            table.insert(m_maps, _fs_obj);
 
-        if _fs_obj.m_opened then 
-            for _, child_path in ipairs(_fs_obj.m_children or {}) do
-                m_file_tree.update_dir_obj(child_path);
-                stack.push_back(recur_stack, {m_files[child_path], _depth + 1});
+            if _fs_obj.m_opened then 
+                for _, child_path in ipairs(_fs_obj.m_children or {}) do
+                    m_file_tree.update_dir_obj(child_path);
+                    if m_files[child_path] then
+                        stack.push_back(recur_stack, {m_files[child_path], _depth + 1});
+                    end
+                end
             end
         end
     end

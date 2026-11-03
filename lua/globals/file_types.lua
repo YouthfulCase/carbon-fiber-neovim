@@ -35,7 +35,22 @@ file_types.icons = {
 	vimrc		= {0xe62b, "#9db875"},
 	Makefile	= {0xe673, "#e37933"},
 
+	-- shell
+	[".bashrc"]			= {0xe795, "#89e051"},
+	[".bash_profile"]	= {0xe795, "#89e051"},
+	[".bash_aliases"]	= {0xe795, "#89e051"},
+	[".bash_logout"]	= {0xe795, "#89e051"},
+	[".zshrc"]			= {0xe795, "#89e051"},
+	[".zprofile"]		= {0xe795, "#89e051"},
+	[".zshenv"]			= {0xe795, "#89e051"},
+	[".zlogin"]			= {0xe795, "#89e051"},
+	[".zlogout"]		= {0xe795, "#89e051"},
+	[".profile"]		= {0xe795, "#89e051"},
+
 	-- exts
+	sh		= {0xe795, "#89e051"},
+	bash	= {0xe795, "#89e051"},
+	zsh		= {0xe795, "#89e051"},
 	cpp 	= {0xe61d, "#519aba"},
 	c		= {0xe61e, "#519aba"},
 	h 		= {0xe646, "#519aba"},

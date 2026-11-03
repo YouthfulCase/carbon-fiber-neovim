@@ -25,7 +25,7 @@ Press `:Help` inside neovim for the keybinding cheat sheet.
 - **A Nerd Font** — the file tree icons and the `0xProto Nerd Font Propo` guifont setting expect one.
 - **Neovide** *(optional)* — `global_options.lua` only sets opacity, scale and padding, which are Neovide specific.
 - **git** *(optional)* — used by the status line to show the current branch.
-- **Language servers** *(optional)* — `clangd`, `lua-language-server` and `slangd` are started per filetype.
+- **Language servers** *(optional)* — `clangd`, `lua-language-server`, `slangd` and `bash-language-server` are started per filetype. `shellcheck` and `shfmt` are picked up by `bash-language-server` when they are on `PATH`.
 
 ## Installation
 
@@ -123,6 +123,7 @@ Opening a file reuses an existing window, and asks which one to use when several
 | `K` | hover documentation |
 | `gd` | go to definition |
 | `gr` | list references |
+| `<c-f>` | format the buffer, when the server supports it |
 
 ## Commands
 
