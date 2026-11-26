@@ -73,6 +73,33 @@ m_lsp.lsp_autocmds = {
 				},
 			});
 		end
+	},
+	{
+		pattern = {"sh", "bash", "bashrc", "zsh"},
+		callback = function(event)
+			lsp.start({
+				name = "bashls",
+				cmd = {"bash-language-server", "start"},
+				root_dir = fs.root(event.buf, {
+					".git",
+					".shellcheckrc",
+					".editorconfig"
+				}),
+				settings = {
+					bashIde = {
+						-- an empty path disables the tool
+						shellcheckPath = fn.executable "shellcheck" == 1 and "shellcheck" or "",
+						shellcheckExternalSources = true,
+						shfmt = {
+							path = fn.executable "shfmt" == 1 and "shfmt" or "",
+							languageDialect = "auto",
+							-- let .editorconfig win when it has shfmt options
+							ignoreEditorconfig = false
+						}
+					}
+				}
+			});
+		end
 	}
 };
 
@@ -161,6 +188,12 @@ function m_lsp.lsp_attach(event)
 			autotrigger = true,
 			convert = m_lsp.convert_completion
 		});
+	end
+
+	if client:supports_method "textDocument/formatting" then
+		keymap.set('n', "<c-f>", function()
+			lsp.buf.format({ async = true });
+		end, opts);
 	end
 end
 

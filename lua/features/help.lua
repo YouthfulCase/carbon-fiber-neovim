@@ -46,6 +46,7 @@ help.m_lines = {
 	"K			: hover documentation",
 	"gd			: go to definition",
 	"gr			: list references",
+	"ctrl+f			: format buffer",
 	"ctrl+space		: trigger completion",
 	"",
 	"commands",
