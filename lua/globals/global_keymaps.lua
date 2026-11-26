@@ -20,7 +20,6 @@ function global_keymaps.init()
 	keymap.set('n', "<c-down>", 	"<c-w>j");
 
     keymap.set('n', "<tab>",    function()
-        wo.number = not wo.number;
         wo.relativenumber = not wo.relativenumber;
     end);
 end

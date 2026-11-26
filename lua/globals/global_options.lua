@@ -14,6 +14,7 @@ function global_options.init()
 	g.neovide_padding_right		= 5;
 
 	opt.relativenumber 	= true;
+	opt.number			= true;
 	opt.shiftwidth 		= 4;
 	opt.tabstop 		= 4;
 	opt.autoindent 		= true;
