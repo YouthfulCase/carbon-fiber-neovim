@@ -1,7 +1,7 @@
 local api 	= vim.api;
 local bo	= vim.bo;		
 
-local notice_window = require "utilities/notice_window";
+local notice_window = require "carbon-fiber-neovim.utilities.notice_window";
 
 local err_handler = {};
 

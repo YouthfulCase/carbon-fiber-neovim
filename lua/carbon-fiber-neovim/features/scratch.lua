@@ -1,6 +1,6 @@
 local api = vim.api;
 
-local notice_window = require "utilities/notice_window";
+local notice_window = require "carbon-fiber-neovim.utilities.notice_window";
 
 local scratch = {};
 

@@ -1,7 +1,7 @@
 local keymap = vim.keymap;
 local fn     = vim.fn;
 
-local get_content = require "utilities/get_content";
+local get_content = require "carbon-fiber-neovim.utilities.get_content";
 
 local m_pairs = {
     ["\""]  = "\"\"",

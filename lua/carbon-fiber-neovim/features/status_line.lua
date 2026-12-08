@@ -1,7 +1,7 @@
 local api = vim.api;
 local opt = vim.opt;
 
-local global_styles = require "globals/global_styles";
+local global_styles = require "carbon-fiber-neovim.globals.global_styles";
 
 local status_line = {};
 

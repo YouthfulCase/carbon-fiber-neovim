@@ -1,51 +1,98 @@
-local api       = vim.api;
-local defer_fn  = vim.defer_fn;
-local fn        = vim.fn;
+local fs 	 = vim.fs;
+local api 	 = vim.api;
+local fn 	 = vim.fn;
+local wo	 = vim.wo;
+local uv	 = vim.uv;
+local keymap = vim.keymap;
 
-local no_error = true;
+local config_dir = fs.joinpath(fn.stdpath("config"), "lua");
 
-local err_handler 		= require "utilities/err_handler";
+local function collect_configs()
+	local configs = {};
 
-local scc, notice_window 	= err_handler.pcall("notice_window/", 	function() return require "utilities/notice_window"; end);
+	for name, kind in fs.dir(config_dir) do
+		local init_file = fs.joinpath(config_dir, name, "init.lua");
+		if kind == "directory" and uv.fs_stat(init_file) then
+			table.insert(configs, { name = name, path = init_file });
+		end
+	end
 
-local scc, global_options	= err_handler.pcall("global_options/", 	function() return require "globals/global_options"; end);
-local scc, global_styles    = err_handler.pcall("global_styles/", 	function() return require "globals/global_styles"; end);
-local scc, global_keymaps	= err_handler.pcall("global_keymaps/", 	function() return require "globals/global_keymaps"; end);
-local scc, file_types		= err_handler.pcall("file_types/", 		function() return require "globals/file_types"; end);
+	table.sort(configs, function(a, b)
+		return a.name < b.name
+	end);
 
-local scc, auto_pair		= err_handler.pcall("auto_pair/", 		function() return require "features/auto_pair"; end);
-local scc, file_tree		= err_handler.pcall("file_tree/", 		function() return require "features/file_tree"; end);
-local scc, status_line		= err_handler.pcall("status_line/", 	function() return require "features/status_line"; end);
-local scc, help				= err_handler.pcall("help/", 			function() return require "features/help"; end);
-local scc, macros_checker	= err_handler.pcall("macros_checker/", 	function() return require "features/macros_checker"; end);
-local scc, scratch			= err_handler.pcall("scratch/", 		function() return require "features/scratch"; end);
-local scc, lsp				= err_handler.pcall("lsp/",				function() return require "features/lsp"; end);
-local scc, scroll_past_eof	= err_handler.pcall("scroll_past_eof/",	function() return require "features/scroll_past_eof"; end);
-
-no_error = no_error and select(1, err_handler.pcall("notice_window/", 	notice_window.init));
-no_error = no_error and select(1, err_handler.pcall("err_handler/", 	err_handler.init));
-
-no_error = no_error and select(1, err_handler.pcall("global_options/", 	global_options.init));
-no_error = no_error and select(1, err_handler.pcall("global_styles/", 	global_styles.init));
-no_error = no_error and select(1, err_handler.pcall("global_keymaps/", 	global_keymaps.init));
-no_error = no_error and select(1, err_handler.pcall("file_types/", 		file_types.init));
-
-no_error = no_error and select(1, err_handler.pcall("auto_pair/", 		auto_pair.init));
-no_error = no_error and select(1, err_handler.pcall("file_tree/", 		file_tree.init));
-no_error = no_error and select(1, err_handler.pcall("status_line/", 	status_line.init));
-no_error = no_error and select(1, err_handler.pcall("help/", 			help.init));
-no_error = no_error and select(1, err_handler.pcall("macros_checker/", 	macros_checker.init));
-no_error = no_error and select(1, err_handler.pcall("scratch/", 		scratch.init));
-no_error = no_error and select(1, err_handler.pcall("lsp/",				lsp.init));
-no_error = no_error and select(1, err_handler.pcall("scroll_past_eof/",	scroll_past_eof.init));
-
-if no_error then
-	err_handler.push_msg(fn.nr2char(0xe6ae) .. " : all init succeed");
-	defer_fn(function()
-		api.nvim_set_current_win(notice_window.m_cur_window);
-	end, 100);
-else 
-	defer_fn(function()
-		print "some errors occured";
-	end, 100);
+	return configs;
 end
+
+local function pick(items, on_choice)
+	local win = api.nvim_list_wins()[1] or api.nvim_get_current_win();
+	local prev_buf = api.nvim_win_get_buf(win);
+
+	local lines = {};
+	for i, item in ipairs(items) do
+		lines[i] = ("  %d. %s"):format(i, item.name);
+	end
+
+	local buf = api.nvim_create_buf(false, true);
+	api.nvim_buf_set_lines(buf, 0, -1, false, lines);
+
+	api.nvim_win_set_buf(win, buf);
+	api.nvim_set_current_win(win);
+	api.nvim_win_set_cursor(win, { 1, 0 });
+
+	local prev_cursorline = wo[win].cursorline;
+	local prev_winhighlight = wo[win].winhighlight;
+
+	wo[win].cursorline = true;
+	wo[win].winhighlight = "Normal:Normal,CursorLine:PmenuSel";
+
+	local function close()
+		if api.nvim_win_is_valid(win) then
+			api.nvim_win_set_buf(win, prev_buf);
+			wo[win].cursorline = prev_cursorline;
+			wo[win].winhighlight = prev_winhighlight;
+		end
+		if api.nvim_buf_is_valid(buf) then
+			api.nvim_buf_delete(buf, { force = true });
+		end
+	end
+
+	local function move(step)
+		local row = api.nvim_win_get_cursor(win)[1];
+		local target = math.max(1, math.min(#lines, row + step));
+		api.nvim_win_set_cursor(win, { target, 0 });
+	end
+
+	local function choose(index)
+		index = index or api.nvim_win_get_cursor(win)[1];
+		local choice = items[index];
+		if not choice then
+			return;
+		end
+		close();
+		on_choice(choice);
+	end
+
+	local function map(lhs, rhs)
+		keymap.set("n", lhs, rhs, { buffer = buf, nowait = true, silent = true });
+	end
+
+	map("<CR>", function() choose() end);
+	map("<2-LeftMouse>", function() choose() end);
+	map("j", function() move(1) end);
+	map("<Down>", function() move(1) end);
+	map("k", function() move(-1) end);
+	map("<Up>", function() move(-1) end);
+	for i = 1, math.min(#items, 9) do
+		map(tostring(i), function() choose(i) end);
+	end
+	map("<Esc>", close);
+	map("<C-q>", close);
+end
+
+local configs = collect_configs();
+
+pick(configs, function(choice)
+	local res = dofile(choice.path);
+	res();
+end)

@@ -7,9 +7,9 @@ local defer_fn  = vim.defer_fn;
 local uv        = vim.uv;
 local fs        = vim.fs;
 
-local get_content   = require "utilities/get_content";
-local stack         = require "utilities/stack";
-local file_types	= require "globals/file_types";
+local get_content   = require "carbon-fiber-neovim.utilities.get_content";
+local stack         = require "carbon-fiber-neovim.utilities.stack";
+local file_types	= require "carbon-fiber-neovim.globals.file_types";
 
 local TREE_BUFFER_NAME  = "file_tree";
 local TREE_WINDOW_WIDTH = 30;
