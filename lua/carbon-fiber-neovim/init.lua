@@ -40,12 +40,7 @@ local function init()
 	no_error = no_error and select(1, err_handler.pcall("lsp/",				lsp.init));
 	no_error = no_error and select(1, err_handler.pcall("scroll_past_eof/",	scroll_past_eof.init));
 
-	if no_error then
-		err_handler.push_msg(fn.nr2char(0xe6ae) .. " : all init succeed");
-		defer_fn(function()
-			api.nvim_set_current_win(notice_window.m_cur_window);
-		end, 100);
-	else 
+	if not no_error then
 		defer_fn(function()
 			print "some errors occured";
 		end, 100);
