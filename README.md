@@ -5,6 +5,9 @@ Super lightweight neovim configuration.
 
 Press `:Help` inside neovim for the keybinding cheat sheet.
 
+The repository is also a multi-config entry point: the root `init.lua` lets you pick any
+configuration found under `lua/` at startup. `carbon-fiber-neovim` is the bundled one.
+
 ## Features
 
 | Area | What you get |
@@ -18,6 +21,7 @@ Press `:Help` inside neovim for the keybinding cheat sheet.
 | **Scratch window** | `:Scratch` opens a throwaway float, geometry is configurable |
 | **Error log** | Every module is loaded through a `pcall` wrapper, failures are collected in `:Err` instead of breaking the config |
 | **Icons** | Per file type nerd font glyph and colour, reused by the file tree |
+| **Config picker** | Root `init.lua` lists every `lua/<name>/init.lua` and launches the selected config |
 
 ## Requirements
 
@@ -39,33 +43,69 @@ git clone https://codeberg.org/YouthfulCase/carbon-fiber-neovim.git ~/.config/nv
 git clone https://codeberg.org/YouthfulCase/carbon-fiber-neovim.git $env:LOCALAPPDATA\nvim
 ```
 
-Start neovim in an empty directory: the file tree starts at the current working directory and follows the file you open.
+Start neovim: the config picker appears first. Select `carbon-fiber-neovim` with `Enter`,
+`1`, or a click. The file tree then starts at the current working directory and follows the
+file you open.
+
+### Adding another config
+
+Any directory with an `init.lua` under `lua/` is treated as a config. Place it there directly
+or link it, then restart neovim:
+
+```sh
+ln -s ~/assets/programs/lua/nvim-config ~/.config/nvim/lua/nvim-config
+```
+
+`.gitignore` keeps every `lua/` entry except `carbon-fiber-neovim` out of this repository.
+
+Configs use the normal neovim entry style: the file is executed directly and must not
+return a function. The launcher prepends the selected config root to `runtimepath` and
+points `stdpath('config')` at it, so a config can keep using `require('module')`, its own
+`nvim-pack-lock.json`, and other `stdpath('config')` paths without modification. Plugin
+data under `stdpath('data')` is shared by all configs.
+
+## Choosing a config
+
+| Key | Action |
+| --- | --- |
+| `j` / `<down>` | move down |
+| `k` / `<up>` | move up |
+| `1`–`9` | select the numbered config |
+| `<enter>` / click | launch the selected config |
+| `<esc>` / `<c-q>` | cancel |
+
+Only one config runs per neovim process; restart neovim to choose another one.
 
 ## Layout
 
 ```
 .
-├── init.lua                  loads every module through err_handler.pcall
+├── .gitignore                keeps lua/ configs other than carbon-fiber-neovim untracked
+├── init.lua                  config picker, launches the selected lua/<name>/init.lua
 ├── lua
-│   ├── features
-│   │   ├── auto_pair.lua     bracket completion and smart backspace
-│   │   ├── file_tree.lua     file explorer window
-│   │   ├── help.lua          :Help keybindings float
-│   │   ├── lsp.lua           servers, completion and diagnostics
-│   │   ├── macros_checker.lua
-│   │   ├── multi_cursor.lua  placeholder
-│   │   ├── scratch.lua       :Scratch float
-│   │   └── status_line.lua   statusline renderer
-│   ├── globals
-│   │   ├── file_types.lua    nerd font icons and colours
-│   │   ├── global_keymaps.lua
-│   │   ├── global_options.lua
-│   │   └── global_styles.lua highlight groups
-│   └── utilities
-│       ├── err_handler.lua   pcall wrapper, :Err buffer
-│       ├── get_content.lua   cursor helpers
-│       ├── notice_window.lua shared floating window
-│       └── stack.lua         stack used by the tree traversal
+│   └── carbon-fiber-neovim
+│       ├── init.lua          loads every module through err_handler.pcall
+│       └── lua
+│           ├── features
+│           │   ├── auto_pair.lua     bracket completion and smart backspace
+│           │   ├── file_tree.lua     file explorer window
+│           │   ├── help.lua          :Help keybindings float
+│           │   ├── lsp.lua           servers, completion and diagnostics
+│           │   ├── macros_checker.lua
+│           │   ├── multi_cursor.lua  placeholder
+│           │   ├── scratch.lua       :Scratch float
+│           │   ├── scroll_past_eof.lua
+│           │   └── status_line.lua   statusline renderer
+│           ├── globals
+│           │   ├── file_types.lua    nerd font icons and colours
+│           │   ├── global_keymaps.lua
+│           │   ├── global_options.lua
+│           │   └── global_styles.lua highlight groups
+│           └── utilities
+│               ├── err_handler.lua   pcall wrapper, :Err buffer
+│               ├── get_content.lua   cursor helpers
+│               ├── notice_window.lua shared floating window
+│               └── stack.lua         stack used by the tree traversal
 ├── LICENSE
 └── README.md
 ```
@@ -136,13 +176,13 @@ Opening a file reuses an existing window, and asks which one to use when several
 
 ## Configuration notes
 
-**Options** live in `lua/globals/global_options.lua`: relative numbers, `shiftwidth` and `tabstop` at 4, no wrap, underlined cursor line, `ignorecase` with `smartcase`, indent folding, a bordered completion popup and the Neovide opacity and padding values.
+**Options** live in `lua/carbon-fiber-neovim/lua/globals/global_options.lua`: relative numbers, `shiftwidth` and `tabstop` at 4, no wrap, underlined cursor line, `ignorecase` with `smartcase`, indent folding, a bordered completion popup and the Neovide opacity and padding values.
 
-**Colours** live in `lua/globals/global_styles.lua` as highlight groups, keyed by name so they can be swapped as a unit. Per filetype icon colours are derived from `file_types.lua` and registered as `FileTreeIcon_<color>` groups.
+**Colours** live in `lua/carbon-fiber-neovim/lua/globals/global_styles.lua` as highlight groups, keyed by name so they can be swapped as a unit. Per filetype icon colours are derived from the sibling `file_types.lua` and registered as `FileTreeIcon_<color>` groups.
 
-**Language servers** are declared in `lua/features/lsp.lua`. Adding one is a matter of appending a `FileType` autocmd entry with the server name, its command and the markers used to find the project root.
+**Language servers** are declared in `lua/carbon-fiber-neovim/lua/features/lsp.lua`. Adding one is a matter of appending a `FileType` autocmd entry with the server name, its command and the markers used to find the project root.
 
-**Floating windows** are all created by `lua/utilities/notice_window.lua`, which keeps a single float alive at a time, closes it on `WinLeave` and disables the cursor line inside it.
+**Floating windows** are all created by `lua/carbon-fiber-neovim/lua/utilities/notice_window.lua`, which keeps a single float alive at a time, closes it on `WinLeave` and disables the cursor line inside it.
 
 ## License
 

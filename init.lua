@@ -4,16 +4,20 @@ local fn 	 = vim.fn;
 local wo	 = vim.wo;
 local uv	 = vim.uv;
 local keymap = vim.keymap;
+local fn 	 = vim.fn;
+local opt	 = vim.opt;
 
 local config_dir = fs.joinpath(fn.stdpath("config"), "lua");
 
 local function collect_configs()
 	local configs = {};
 
-	for name, kind in fs.dir(config_dir) do
-		local init_file = fs.joinpath(config_dir, name, "init.lua");
-		if kind == "directory" and uv.fs_stat(init_file) then
-			table.insert(configs, { name = name, path = init_file });
+	for name in fs.dir(config_dir) do
+		local root = fs.joinpath(config_dir, name);
+		local init_file = fs.joinpath(root, "init.lua");
+		local stat = uv.fs_stat(init_file);
+		if stat and stat.type == "file" then
+			table.insert(configs, { name = name, root = root, path = init_file });
 		end
 	end
 
@@ -90,9 +94,23 @@ local function pick(items, on_choice)
 	map("<C-q>", close);
 end
 
+local function activate(config)
+	local root = config.root;
+
+	local orig_stdpath = fn.stdpath;
+	fn.stdpath = function(what)
+		if what == "config" then
+			return root;
+		end
+		return orig_stdpath(what);
+	end
+
+	opt.runtimepath:prepend(root);
+	opt.runtimepath:append(fs.joinpath(root, "after"));
+
+	dofile(config.path);
+end
+
 local configs = collect_configs();
 
-pick(configs, function(choice)
-	local res = dofile(choice.path);
-	res();
-end)
+pick(configs, activate);

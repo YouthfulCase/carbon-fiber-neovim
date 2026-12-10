@@ -1,6 +1,6 @@
 local api = vim.api;
 
-local file_types = require "carbon-fiber-neovim.globals.file_types";
+local file_types = require "globals.file_types";
 
 local m_global_styles = {};
 local m_cur_style = "blue";

@@ -1,0 +1,3 @@
+/lua/*
+!/lua/carbon-fiber-neovim/
+!/lua/carbon-fiber-neovim/**
