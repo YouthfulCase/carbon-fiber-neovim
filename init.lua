@@ -12,18 +12,26 @@ local config_dir = fs.joinpath(fn.stdpath("config"), "lua");
 local function collect_configs()
 	local configs = {};
 
+	local carbon_obj;
 	for name in fs.dir(config_dir) do
+
 		local root = fs.joinpath(config_dir, name);
 		local init_file = fs.joinpath(root, "init.lua");
 		local stat = uv.fs_stat(init_file);
 		if stat and stat.type == "file" then
-			table.insert(configs, { name = name, root = root, path = init_file });
+			local obj = { name = name, root = root, path = init_file };
+			if name == "carbon-fiber-neovim" then
+				carbon_obj = obj;
+			else
+				table.insert(configs, obj);
+			end
 		end
 	end
 
 	table.sort(configs, function(a, b)
 		return a.name < b.name
 	end);
+	table.insert(configs, 1, carbon_obj);
 
 	return configs;
 end
