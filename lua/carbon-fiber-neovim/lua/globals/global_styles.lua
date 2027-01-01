@@ -80,19 +80,40 @@ m_global_styles.blue = {
 		ctermbg	= "none"
 	},
 
+	cppModifier = {
+		fg 		= "#ffffff",
+		bg 		= "none",
+		ctermbg	= "none",
+		bold	= true
+	},
+
+	cppStatement = {
+		fg 		= "#ffffff",
+		bg 		= "none",
+		ctermbg	= "none",
+		bold	= true
+	},
+
+	cppAccess = {
+		fg 		= "#ffffff",
+		bg 		= "none",
+		ctermbg	= "none",
+		bold	= true
+	},
+
 	NonText = {
 		bg		= "none",
 		ctermbg	= "none"
 	},
 
 	String = {
-		fg		= "#22bb66",
+		fg		= "#22bb80",
 		bg		= "none",
 		ctermbg	= "none"
 	},
-	
+
 	Comment = {
-		fg			= "#dd88dd",
+		fg			= "#9988bb",
 		underline	= true;
 	},
 
@@ -101,7 +122,136 @@ m_global_styles.blue = {
 		italic	= true;
 	},
 
+	cPreCondit = {
+		fg		= "#66ffdd",
+		italic	= true;
+	},
+
+	cDefine = {
+		fg		= "#66ffdd",
+		italic	= true;
+	},
+
+	cInclude = {
+		fg		= "#66ffdd",
+		italic	= true;
+	},
+
+	cStructure = {
+		fg		= "#66ffdd",
+		italic	= true;
+	},
+
+	cBlock = {
+		fg		= "#66ffdd",
+		italic	= true;
+	},
+
+	cRepeat = {
+		fg		= "#66ffdd",
+		italic	= true;
+	},
+
+	cStatement = {
+		fg		= "#66ffdd",
+		italic	= true;
+	},
+
+	cTypedef = {
+		fg		= "#66ffdd",
+		italic	= true;
+	},
+
+	cConditional = {
+		fg		= "#66ffdd",
+		italic	= true;
+	},
+
+	cppStructure = {
+		fg		= "#66ffdd",
+		italic	= true;
+	},
+
+	cTypeQualifier = {
+		fg		= "#66ffdd",
+		italic	= true;
+	},
+
+	shaderslangLayoutQual = {
+		fg		= "#66ffdd",
+		italic	= true;
+	},
+
+	shaderslangStorageClass = {
+		fg		= "#66ffdd",
+		italic	= true;
+	},
+
 	Function = {
+		fg = "#66ddff"
+	},
+
+	cType = {
+		fg = "#66ddff"
+	},
+
+	cParen = {
+		fg = "#66ddff"
+	},
+
+	cppType = {
+		fg = "#66ddff"
+	},
+
+	["@lsp.type.type.cpp"] = {
+		fg 		= "#66ddff",
+		bold	= true
+	},
+
+	["@lsp.type.typeParameter.cpp"] = {
+		fg 		= "#ccddff",
+		bold	= true,
+		italic	= false
+	},
+
+	["@lsp.type.macro.cpp"] = {
+		fg 		= "#ccddff",
+		bold	= true,
+		italic	= false
+	},
+
+	["@lsp.type.macro.c"] = {
+		fg 		= "#ccddff",
+		bold	= true,
+		italic	= false
+	},
+
+	["@lsp.type.class.cpp"] = {
+		fg 		= "#66ddff",
+		bold	= true
+	},
+
+	["@lsp.type.class.c"] = {
+		fg 		= "#66ddff",
+		bold	= true
+	},
+
+	["@lsp.type.type.c"] = {
+		fg 		= "#66ddff",
+		bold	= true
+	},
+
+	["@lsp.type.type.shaderslang"] = {
+		fg 		= "#66ddff",
+		bold	= true
+	},
+
+	shaderslangType = {
+		fg 		= "#66ddff",
+		bold	= true
+	},
+
+	["@lsp.type.namespace.cpp"] = {
 		fg = "#66ddff"
 	},
 
